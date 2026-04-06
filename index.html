@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pavan Kasagani | Data Analyst</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --bg: #06070d;
+  --surface: #0d0f1a;
+  --surface2: #111422;
+  --border: rgba(255,255,255,0.06);
+  --accent: #00e5c3;
+  --accent2: #7c4dff;
+  --accent3: #ff4d7c;
+  --text: #e8eaf0;
+  --muted: #5a6070;
+  --dim: #8892a0;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── GRID NOISE BACKGROUND ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(0,229,195,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,195,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+}
+
+/* ── GLOW ORBS ── */
+.orb {
+  position: fixed; border-radius: 50%; pointer-events: none; filter: blur(100px); z-index: 0;
+}
+.orb-1 { width: 500px; height: 500px; background: rgba(0,229,195,0.06); top: -150px; left: -100px; }
+.orb-2 { width: 400px; height: 400px; background: rgba(124,77,255,0.07); bottom: 0; right: -100px; }
+.orb-3 { width: 300px; height: 300px; background: rgba(255,77,124,0.05); top: 40%; left: 40%; }
+
+/* ── LAYOUT ── */
+.layout { display: flex; position: relative; z-index: 1; min-height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 260px; flex-shrink: 0;
+  position: sticky; top: 0; height: 100vh;
+  background: rgba(13,15,26,0.9);
+  backdrop-filter: blur(24px);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  padding: 44px 32px;
+  overflow: hidden;
+}
+.sidebar::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+
+.logo {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 48px;
+}
+.logo span { color: var(--muted); }
+
+.nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: 8px;
+  cursor: pointer; transition: all 0.25s;
+  border: 1px solid transparent;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.62rem; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--muted);
+}
+.nav-item:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+.nav-item.active {
+  color: var(--accent);
+  background: rgba(0,229,195,0.07);
+  border-color: rgba(0,229,195,0.2);
+}
+
+.nav-num {
+  font-size: 0.55rem; color: var(--muted); min-width: 16px;
+}
+.nav-item.active .nav-num { color: var(--accent); }
+
+.sidebar-footer {
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.58rem; color: var(--muted);
+  line-height: 2;
+}
+.status-dot {
+  display: inline-block; width: 6px; height: 6px;
+  background: var(--accent); border-radius: 50%;
+  margin-right: 6px; animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* ── MAIN ── */
+.main {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+/* ── PAGES ── */
+.page { display: none; min-height: 100vh; padding: 56px 60px; }
+.page.active { display: block; animation: fadeUp 0.4s ease-out; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+/* ── PAGE HEADERS ── */
+.page-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.62rem; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 12px;
+  display: flex; align-items: center; gap: 10px;
+}
+.page-tag::before { content: ''; display: block; width: 24px; height: 1px; background: var(--accent); }
+
+.hero-title {
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  font-weight: 800; line-height: 1.08;
+  margin-bottom: 32px; letter-spacing: -1.5px;
+}
+.hero-title .accent { color: var(--accent); }
+.hero-title .accent2 { color: var(--accent2); }
+
+/* ── BIO CARDS ── */
+.bio-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.bio-grid-top { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 24px;
+  position: relative; overflow: hidden;
+  transition: border-color 0.25s, transform 0.25s;
+}
+.card:hover { border-color: rgba(0,229,195,0.2); transform: translateY(-2px); }
+.card::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(0,229,195,0.03) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.card-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.58rem; letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 14px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--border);
+}
+
+.card-text {
+  font-size: 0.88rem; color: var(--dim); line-height: 1.75; text-align: justify;
+}
+
+/* ── SKILLS ── */
+.skill-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+.skill {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.58rem; padding: 5px 11px; border-radius: 5px;
+  background: rgba(0,229,195,0.08);
+  color: var(--accent); border: 1px solid rgba(0,229,195,0.18);
+  letter-spacing: 0.5px; white-space: nowrap;
+}
+
+/* ── CERT ITEM ── */
+.cert-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  margin-bottom: 14px; padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.cert-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.cert-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+.cert-name { font-size: 0.83rem; color: var(--text); font-weight: 600; margin-bottom: 2px; }
+.cert-sub { font-size: 0.75rem; color: var(--muted); }
+
+/* ── STAT CARDS ── */
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 18px 20px;
+}
+.stat-val { font-size: 1.8rem; font-weight: 800; color: var(--accent); letter-spacing: -1px; }
+.stat-label { font-family: 'Space Mono', monospace; font-size: 0.58rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 4px; }
+
+/* ── DASHBOARD ── */
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.chart-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 24px;
+  transition: border-color 0.25s;
+}
+.chart-card:hover { border-color: rgba(0,229,195,0.2); }
+.chart-card.full { grid-column: 1 / -1; }
+
+.chart-header {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem; letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 16px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.chart-badge {
+  background: rgba(0,229,195,0.1); border: 1px solid rgba(0,229,195,0.2);
+  color: var(--accent); padding: 2px 8px; border-radius: 4px; font-size: 0.55rem;
+}
+
+.chart-wrap { height: 220px; position: relative; }
+
+.insights { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+.insight {
+  display: flex; gap: 10px; align-items: flex-start;
+  margin-bottom: 8px; font-size: 0.78rem; color: var(--dim); line-height: 1.5;
+}
+.insight::before { content: '›'; color: var(--accent); font-weight: 700; flex-shrink: 0; margin-top: -1px; }
+.insight:last-child { margin-bottom: 0; }
+.insight b { color: var(--text); font-weight: 600; }
+
+/* ── SECTION TITLE ── */
+.section-title {
+  font-size: 1.6rem; font-weight: 800; letter-spacing: -0.5px;
+  margin-bottom: 24px;
+}
+.section-title span { color: var(--accent); }
+
+/* ── SCROLLBAR ── */
+.main::-webkit-scrollbar { width: 4px; }
+.main::-webkit-scrollbar-track { background: transparent; }
+.main::-webkit-scrollbar-thumb { background: rgba(0,229,195,0.3); border-radius: 2px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .sidebar { width: 220px; padding: 32px 20px; }
+  .page { padding: 40px 28px; }
+  .bio-grid, .bio-grid-top, .dash-grid, .stats-row { grid-template-columns: 1fr; }
+  .chart-card.full { grid-column: 1; }
+  .hero-title { font-size: 2.2rem; }
+}
+@media (max-width: 640px) {
+  .layout { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: relative; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+  .nav { flex-direction: row; flex-wrap: wrap; }
+  .page { padding: 28px 20px; }
+}
+</style>
+</head>
+<body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">PK<span>.analyst</span></div>
+    <nav class="nav">
+      <div class="nav-item active" onclick="tab('bio', this)">
+        <span class="nav-num">01</span> Profile
+      </div>
+      <div class="nav-item" onclick="tab('uber', this)">
+        <span class="nav-num">02</span> Uber Rides
+      </div>
+      <div class="nav-item" onclick="tab('eats', this)">
+        <span class="nav-num">03</span> Uber Eats
+      </div>
+      <div class="nav-item" onclick="tab('hr', this)">
+        <span class="nav-num">04</span> HR Systems
+      </div>
+      <div class="nav-item" onclick="tab('pizza', this)">
+        <span class="nav-num">05</span> Pizza Ops
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div><span class="status-dot"></span>Open to Work</div>
+      <div>B.Tech ECE · JNTUH 2024</div>
+      <div>PCEP™ Certified</div>
+      <div>Hyderabad, India</div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- PAGE: BIO -->
+    <section id="bio" class="page active">
+      <div class="page-tag">01 · Profile</div>
+      <h1 class="hero-title">
+        Engineering<br>
+        <span class="accent">Logical</span> <span class="accent2">Insights.</span>
+      </h1>
+
+      <div class="bio-grid-top">
+        <div class="card">
+          <div class="card-label">Objective &amp; Background</div>
+          <p class="card-text">
+            B.Tech Graduate (2024) specializing in <strong style="color:var(--text)">Electronics &amp; Communication Engineering</strong>. I apply engineering-grade logic to complex data problems — building automated ETL pipelines in <strong style="color:var(--text)">Python &amp; SQL</strong>, and transforming raw data into executive-level dashboards. Trained in a high-intensity Data Science &amp; AI workshop covering predictive modeling and statistical visualization.
+          </p>
+          <div class="skill-grid">
+            <span class="skill">Python (Pandas/NumPy)</span>
+            <span class="skill">MySQL</span>
+            <span class="skill">Power BI (DAX)</span>
+            <span class="skill">Excel VBA</span>
+            <span class="skill">Tableau</span>
+            <span class="skill">ETL Pipelines</span>
+            <span class="skill">Statistical Modeling</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-label">Certifications</div>
+          <div class="cert-item">
+            <div class="cert-dot"></div>
+            <div>
+              <div class="cert-name">PCEP™ Certified Python Programmer</div>
+              <div class="cert-sub">Python Institute</div>
+            </div>
+          </div>
+          <div class="cert-item">
+            <div class="cert-dot"></div>
+            <div>
+              <div class="cert-name">Data Analytics Simulation</div>
+              <div class="cert-sub">Accenture</div>
+            </div>
+          </div>
+          <div class="cert-item">
+            <div class="cert-dot"></div>
+            <div>
+              <div class="cert-name">Advanced BI Visualization Bootcamp</div>
+              <div class="cert-sub">Professional Development</div>
+            </div>
+          </div>
+          <div class="cert-item">
+            <div class="cert-dot"></div>
+            <div>
+              <div class="cert-name">Data Cleaning Specialist</div>
+              <div class="cert-sub">Professional Certification</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bio-grid">
+        <div class="card">
+          <div class="card-label">Core Strengths</div>
+          <p class="card-text">Advanced data wrangling, ETL pipeline automation, and root-cause analysis across large-scale datasets.</p>
+        </div>
+        <div class="card">
+          <div class="card-label">Toolchain</div>
+          <p class="card-text">End-to-end from SQL extraction to Power BI dashboards; Python for automation and predictive models.</p>
+        </div>
+        <div class="card">
+          <div class="card-label">Domain Exposure</div>
+          <p class="card-text">Mobility logistics, food-tech, HR analytics, and restaurant revenue operations.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: UBER RIDES -->
+    <section id="uber" class="page">
+      <div class="page-tag">02 · Project</div>
+      <h2 class="section-title">Uber Rides <span>Logistics Analysis</span></h2>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-val">150K+</div>
+          <div class="stat-label">Rows Analyzed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">74.7%</div>
+          <div class="stat-label">Completion Baseline</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">7,954</div>
+          <div class="stat-label">Peak Completions (Mar)</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="chart-card">
+          <div class="chart-header">
+            Trip Outcome Distribution
+            <span class="chart-badge">Bar</span>
+          </div>
+          <div class="chart-wrap"><canvas id="cUber1"></canvas></div>
+          <div class="insights">
+            <div class="insight">Analyzed a 150,000+ row dataset to visualize regional ride fulfillment ratios.</div>
+            <div class="insight">Cancellation rate of <b>18.7%</b> flagged as primary metric for driver reliability scoring.</div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            Monthly Completion Trend
+            <span class="chart-badge">Line</span>
+          </div>
+          <div class="chart-wrap"><canvas id="cUber2"></canvas></div>
+          <div class="insights">
+            <div class="insight">Identified a peak performance ceiling of <b>7,954 completions</b> in March.</div>
+            <div class="insight">Correlated demand dips in September with local seasonal driver availability.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: UBER EATS -->
+    <section id="eats" class="page">
+      <div class="page-tag">03 · Project</div>
+      <h2 class="section-title">Uber Eats <span>Merchant Intelligence</span></h2>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-val">30K+</div>
+          <div class="stat-label">Merchants Analyzed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">23,039</div>
+          <div class="stat-label">Budget Partners</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">4.61</div>
+          <div class="stat-label">Top Tier Rating</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="chart-card">
+          <div class="chart-header">
+            Merchant Pricing Segments
+            <span class="chart-badge">Doughnut</span>
+          </div>
+          <div class="chart-wrap"><canvas id="cEats1"></canvas></div>
+          <div class="insights">
+            <div class="insight">Categorized 30,000+ US merchants into four distinct pricing tiers ($ to $$$$).</div>
+            <div class="insight">Verified that <b>23,039 Budget partners</b> drive the highest platform volume.</div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            Satisfaction Score by Tier
+            <span class="chart-badge">Bar</span>
+          </div>
+          <div class="chart-wrap"><canvas id="cEats2"></canvas></div>
+          <div class="insights">
+            <div class="insight">Discovered that <b>Premium ($$$)</b> merchants hold the highest rating of 4.61.</div>
+            <div class="insight">Proved that luxury pricing does not guarantee customer loyalty.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: HR -->
+    <section id="hr" class="page">
+      <div class="page-tag">04 · Project</div>
+      <h2 class="section-title">HR Workforce <span>Dynamics</span></h2>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-val">4.8/5</div>
+          <div class="stat-label">Production Engagement</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">36mo</div>
+          <div class="stat-label">Predictive Cycle</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">2011</div>
+          <div class="stat-label">Retention Spike Year</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="chart-card">
+          <div class="chart-header">
+            Dept. Engagement Radar
+            <span class="chart-badge">Radar</span>
+          </div>
+          <div class="chart-wrap"><canvas id="cHR1"></canvas></div>
+          <div class="insights">
+            <div class="insight">Mapped <b>4.8/5 engagement</b> scores within the core Production department.</div>
+            <div class="insight">Built a balanced scorecard to evaluate workforce health beyond simple output.</div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            Attrition Volatility Timeline
+            <span class="chart-badge">Line</span>
+          </div>
+          <div class="chart-wrap"><canvas id="cHR2"></canvas></div>
+          <div class="insights">
+            <div class="insight">Detected <b>retention spikes</b> in historical cycles from 2011 and 2014.</div>
+            <div class="insight">Established a 36-month predictive cycle to forecast future turnover risks.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: PIZZA -->
+    <section id="pizza" class="page">
+      <div class="page-tag">05 · Project</div>
+      <h2 class="section-title">Revenue <span>Operations Analysis</span></h2>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-val">37.9%</div>
+          <div class="stat-label">Wed Peak Occupancy</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">+5%</div>
+          <div class="stat-label">Projected Revenue Lift</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">490</div>
+          <div class="stat-label">Low Performer (Brie)</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="chart-card">
+          <div class="chart-header">
+            Weekly Peak Utilization
+            <span class="chart-badge">Area</span>
+          </div>
+          <div class="chart-wrap"><canvas id="cPizza1"></canvas></div>
+          <div class="insights">
+            <div class="insight">Pinned <b>Wednesday at 37.9%</b> as the highest mid-week occupancy peak.</div>
+            <div class="insight">Projected a 5% revenue increase by targeting mid-week marketing offers.</div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            Inventory Risk Assessment
+            <span class="chart-badge">Bar</span>
+          </div>
+          <div class="chart-wrap"><canvas id="cPizza2"></canvas></div>
+          <div class="insights">
+            <div class="insight">Flagged the <b>Brie Carre pizza</b> for removal due to critically low (490) order volume.</div>
+            <div class="insight">Streamlined inventory by focusing on high-performing classic items.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+function tab(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+  setTimeout(initCharts, 50);
+}
+
+Chart.defaults.color = '#5a6070';
+Chart.defaults.font.family = "'Space Mono', monospace";
+Chart.defaults.font.size = 9;
+
+const ACCENT = '#00e5c3';
+const ACCENT2 = '#7c4dff';
+const ACCENT3 = '#ff4d7c';
+
+const baseOpts = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { grid: { display: false }, ticks: { color: '#5a6070' }, border: { color: 'rgba(255,255,255,0.06)' } },
+    y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#5a6070' }, border: { color: 'transparent' } }
+  }
+};
+
+let charts = {};
+
+function destroyAll() {
+  Object.values(charts).forEach(c => c.destroy());
+  charts = {};
+}
+
+function initCharts() {
+  destroyAll();
+
+  const ids = ['cUber1','cUber2','cEats1','cEats2','cHR1','cHR2','cPizza1','cPizza2'];
+  const visible = ids.filter(id => {
+    const el = document.getElementById(id);
+    return el && el.offsetParent !== null;
+  });
+
+  visible.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+
+    if (id === 'cUber1') {
+      charts[id] = new Chart(el, {
+        type: 'bar',
+        data: {
+          labels: ['Completed', 'Cancelled', 'Failed'],
+          datasets: [{ data: [112, 28, 10], backgroundColor: [ACCENT, '#334155', ACCENT3], borderRadius: 6, borderSkipped: false }]
+        },
+        options: { ...baseOpts, plugins: { legend: { display: false } } }
+      });
+    }
+    if (id === 'cUber2') {
+      charts[id] = new Chart(el, {
+        type: 'line',
+        data: {
+          labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+          datasets: [{
+            data: [7820, 7880, 7954, 7890, 7830, 7757, 7700, 7660, 7542, 7580, 7610, 7621],
+            borderColor: ACCENT, borderWidth: 2, tension: 0.4,
+            fill: true, backgroundColor: 'rgba(0,229,195,0.06)',
+            pointBackgroundColor: ACCENT, pointRadius: 3
+          }]
+        },
+        options: baseOpts
+      });
+    }
+    if (id === 'cEats1') {
+      charts[id] = new Chart(el, {
+        type: 'doughnut',
+        data: {
+          labels: ['Budget ($)', 'Mid ($$)', 'Premium ($$$)'],
+          datasets: [{ data: [23039, 7362, 159], backgroundColor: [ACCENT, ACCENT2, ACCENT3], borderWidth: 0, hoverOffset: 6 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: true, position: 'bottom', labels: { color: '#8892a0', font: { size: 9 }, boxWidth: 10 } } },
+          cutout: '68%'
+        }
+      });
+    }
+    if (id === 'cEats2') {
+      charts[id] = new Chart(el, {
+        type: 'bar',
+        data: {
+          labels: ['$','$$','$$$','$$$$'],
+          datasets: [{ data: [4.55, 4.52, 4.61, 4.58], backgroundColor: [ACCENT2, ACCENT2, ACCENT, ACCENT2], borderRadius: 6, borderSkipped: false }]
+        },
+        options: { ...baseOpts, scales: { ...baseOpts.scales, y: { ...baseOpts.scales.y, min: 4.4, max: 4.7 } } }
+      });
+    }
+    if (id === 'cHR1') {
+      charts[id] = new Chart(el, {
+        type: 'radar',
+        data: {
+          labels: ['Engagement','Absence','Skills','Productivity','Culture'],
+          datasets: [{
+            data: [4.8, 3.5, 4.0, 4.5, 3.8],
+            borderColor: ACCENT, backgroundColor: 'rgba(0,229,195,0.1)',
+            pointBackgroundColor: ACCENT, borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { r: { grid: { color: 'rgba(255,255,255,0.06)' }, angleLines: { color: 'rgba(255,255,255,0.06)' }, ticks: { display: false }, pointLabels: { color: '#8892a0', font: { size: 9 } } } }
+        }
+      });
+    }
+    if (id === 'cHR2') {
+      charts[id] = new Chart(el, {
+        type: 'line',
+        data: {
+          labels: ["'11","'12","'13","'14","'15"],
+          datasets: [{
+            data: [14, 6, 7, 15, 4],
+            borderColor: ACCENT3, borderDash: [5, 4], borderWidth: 2,
+            fill: true, backgroundColor: 'rgba(255,77,124,0.05)',
+            pointBackgroundColor: ACCENT3, pointRadius: 4
+          }]
+        },
+        options: baseOpts
+      });
+    }
+    if (id === 'cPizza1') {
+      charts[id] = new Chart(el, {
+        type: 'line',
+        data: {
+          labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+          datasets: [{
+            data: [34, 35, 37.9, 35, 33, 31, 32],
+            borderColor: ACCENT, fill: true, backgroundColor: 'rgba(0,229,195,0.07)',
+            tension: 0.4, borderWidth: 2, pointBackgroundColor: ACCENT, pointRadius: 4
+          }]
+        },
+        options: baseOpts
+      });
+    }
+    if (id === 'cPizza2') {
+      charts[id] = new Chart(el, {
+        type: 'bar',
+        data: {
+          labels: ['Classic','BBQ Chkn','Veggie','Brie Carre'],
+          datasets: [{ data: [2450, 2300, 1800, 490], backgroundColor: [ACCENT, ACCENT, ACCENT, ACCENT3], borderRadius: 6, borderSkipped: false }]
+        },
+        options: baseOpts
+      });
+    }
+  });
+}
+
+initCharts();
+</script>
+</body>
+</html>
