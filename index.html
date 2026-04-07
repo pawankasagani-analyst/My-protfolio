@@ -3,718 +3,626 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pavan Kasagani | Data Analyst</title>
+<title>Pavan Kasagani — Data Analyst</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
-:root {
-  --bg: #06070d;
-  --surface: #0d0f1a;
-  --surface2: #111422;
-  --border: rgba(255,255,255,0.06);
-  --accent: #00e5c3;
-  --accent2: #7c4dff;
-  --accent3: #ff4d7c;
-  --text: #e8eaf0;
-  --muted: #5a6070;
-  --dim: #8892a0;
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --ink:#080a0f; --paper:#0b0d14; --lift:#11141f; --raise:#181c2a;
+  --wire:rgba(255,255,255,0.07); --wire2:rgba(255,255,255,0.03);
+  --gold:#f5c842; --gold2:#ffda70; --teal:#00d4c8; --coral:#ff5757; --lav:#a78bfa;
+  --fg:#e2e8f0; --fg2:#94a3b8; --fg3:#475569;
+  --mono:'JetBrains Mono',monospace; --dis:'Bebas Neue',cursive; --body:'DM Sans',sans-serif;
+  --r:14px; --rsm:8px;
 }
+html{scroll-behavior:smooth;}
+body{background:var(--ink);color:var(--fg);font-family:var(--body);min-height:100vh;overflow-x:hidden;cursor:none;}
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
+/* CURSOR */
+#cur{position:fixed;width:10px;height:10px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:difference;}
+#cur-ring{position:fixed;width:36px;height:36px;border:1.5px solid rgba(245,200,66,0.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s,border-color .3s;}
 
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'Syne', sans-serif;
-  min-height: 100vh;
-  overflow-x: hidden;
+/* GRAIN */
+#grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.028;
+background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:256px;}
+
+/* GLOWS */
+.glow-1,.glow-2,.glow-3{position:fixed;border-radius:50%;pointer-events:none;filter:blur(120px);z-index:0;animation:drift 18s ease-in-out infinite alternate;}
+.glow-1{width:700px;height:700px;background:rgba(245,200,66,.045);top:-200px;left:-200px;}
+.glow-2{width:500px;height:500px;background:rgba(0,212,200,.04);bottom:-100px;right:-100px;animation-delay:-6s;}
+.glow-3{width:400px;height:400px;background:rgba(167,139,250,.04);top:40%;left:30%;animation-delay:-12s;}
+@keyframes drift{to{transform:translate(40px,30px);}}
+
+/* LOADER */
+#loader{position:fixed;inset:0;z-index:9000;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;transition:opacity .6s ease .3s,visibility .6s ease .3s;}
+#loader.gone{opacity:0;visibility:hidden;}
+.loader-name{font-family:var(--dis);font-size:clamp(3rem,10vw,7rem);letter-spacing:8px;color:var(--fg);line-height:1;}
+.loader-name span{color:var(--gold);}
+.loader-bar-wrap{width:220px;height:2px;background:var(--wire);border-radius:2px;overflow:hidden;}
+.loader-bar{height:100%;background:linear-gradient(90deg,var(--gold),var(--teal));width:0%;border-radius:2px;animation:loadfill 1.6s cubic-bezier(.4,0,.2,1) forwards;}
+@keyframes loadfill{to{width:100%;}}
+.loader-tag{font-family:var(--mono);font-size:.6rem;letter-spacing:4px;text-transform:uppercase;color:var(--fg3);margin-top:-10px;}
+
+/* APP */
+#app{position:relative;z-index:2;opacity:0;transition:opacity .8s ease .2s;}
+#app.visible{opacity:1;}
+
+/* TOP NAV */
+.topnav{position:fixed;top:0;left:0;right:0;z-index:100;padding:16px 60px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(20px) saturate(1.5);background:rgba(8,10,15,.8);border-bottom:1px solid var(--wire);}
+.topnav::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.3;}
+.topnav-logo{font-family:var(--dis);font-size:1.4rem;letter-spacing:4px;color:var(--fg);}
+.topnav-logo em{color:var(--gold);font-style:normal;}
+.topnav-pills{display:flex;gap:5px;flex-wrap:wrap;}
+.nav-pill{font-family:var(--mono);font-size:.56rem;letter-spacing:1.5px;text-transform:uppercase;padding:7px 14px;border-radius:40px;border:1px solid var(--wire);color:var(--fg3);background:transparent;cursor:none;transition:all .2s;}
+.nav-pill:hover,.nav-pill.active{color:var(--gold);border-color:rgba(245,200,66,.4);background:rgba(245,200,66,.06);}
+.topnav-status{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.56rem;color:var(--teal);letter-spacing:1.5px;white-space:nowrap;}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 12px var(--teal);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* PAGES */
+.page{display:none;min-height:100vh;padding-top:88px;}
+.page.active{display:block;animation:pageIn .45s cubic-bezier(.16,1,.3,1);}
+@keyframes pageIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── HOME ── */
+#p-home{padding:0 60px 80px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:0;}
+.hero-left{grid-column:1;display:flex;flex-direction:column;justify-content:center;padding-top:80px;padding-right:60px;}
+.hero-eyebrow{font-family:var(--mono);font-size:.6rem;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:20px;display:flex;align-items:center;gap:12px;}
+.hero-eyebrow::before{content:'';width:32px;height:1px;background:var(--gold);}
+.hero-name{font-family:var(--dis);font-size:clamp(4.5rem,9vw,8.5rem);line-height:.92;letter-spacing:2px;margin-bottom:28px;}
+.hero-name .line2{color:var(--gold);display:block;}
+.hero-desc{font-size:1rem;color:var(--fg2);line-height:1.8;max-width:460px;margin-bottom:36px;}
+.hero-desc strong{color:var(--fg);font-weight:600;}
+.hero-cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:32px;}
+.btn-primary{font-family:var(--mono);font-size:.6rem;letter-spacing:2px;text-transform:uppercase;padding:13px 26px;border-radius:6px;background:var(--gold);color:var(--ink);border:none;cursor:none;font-weight:700;transition:all .25s;}
+.btn-primary:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 8px 32px rgba(245,200,66,.3);}
+.btn-ghost{font-family:var(--mono);font-size:.6rem;letter-spacing:2px;text-transform:uppercase;padding:13px 26px;border-radius:6px;background:transparent;color:var(--fg2);border:1px solid var(--wire);cursor:none;transition:all .25s;text-decoration:none;display:inline-flex;align-items:center;}
+.btn-ghost:hover{color:var(--fg);border-color:rgba(255,255,255,.2);}
+
+/* contact mini row on home */
+.hero-contact-row{display:flex;gap:16px;flex-wrap:wrap;}
+.hero-contact-item{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:.58rem;color:var(--fg3);letter-spacing:.5px;text-decoration:none;transition:color .2s;}
+.hero-contact-item:hover{color:var(--gold);}
+.hero-contact-item .ic{font-size:.75rem;}
+
+/* RIGHT TERMINAL */
+.hero-right{grid-column:2;display:flex;flex-direction:column;justify-content:center;padding-top:80px;}
+.terminal-card{background:var(--lift);border:1px solid var(--wire);border-radius:var(--r);overflow:hidden;position:relative;}
+.terminal-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--teal),var(--lav));}
+.terminal-header{padding:13px 20px;background:var(--raise);border-bottom:1px solid var(--wire);display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.6rem;color:var(--fg3);letter-spacing:1.5px;}
+.t-dot{width:10px;height:10px;border-radius:50%;}
+.t-dot.r{background:#ff5f57;}.t-dot.y{background:#febc2e;}.t-dot.g{background:#28c840;}
+.terminal-body{padding:18px 22px;font-family:var(--mono);font-size:.67rem;line-height:2;color:var(--fg2);min-height:210px;}
+.t-prompt{color:var(--gold);}.t-val{color:var(--teal);}.t-key{color:var(--lav);}
+.t-cursor{display:inline-block;width:7px;height:13px;background:var(--gold);vertical-align:middle;animation:blink 1s infinite step-end;}
+.kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:16px;background:var(--wire);border-radius:var(--r);overflow:hidden;border:1px solid var(--wire);}
+.kpi{background:var(--lift);padding:20px 18px;transition:background .2s;}
+.kpi:hover{background:var(--raise);}
+.kpi-val{font-family:var(--dis);font-size:2rem;color:var(--gold);line-height:1;letter-spacing:1px;margin-bottom:5px;}
+.kpi-label{font-family:var(--mono);font-size:.52rem;color:var(--fg3);text-transform:uppercase;letter-spacing:1.5px;}
+
+/* TICKER */
+.ticker-wrap{overflow:hidden;border-top:1px solid var(--wire);border-bottom:1px solid var(--wire);padding:13px 0;margin:50px -60px 0;background:var(--lift);}
+.ticker-track{display:flex;gap:0;animation:ticker 20s linear infinite;white-space:nowrap;}
+@keyframes ticker{to{transform:translateX(-50%);}}
+.ticker-item{font-family:var(--mono);font-size:.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--fg3);padding:0 32px;display:flex;align-items:center;gap:10px;}
+.ticker-item::after{content:'✦';color:var(--gold);font-size:.5rem;}
+
+/* ── SHARED PAGE STYLES ── */
+.proj-page{padding:40px 60px 80px;}
+.sec-label{font-family:var(--mono);font-size:.58rem;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;display:flex;align-items:center;gap:12px;}
+.sec-label::before{content:'';width:24px;height:1px;background:var(--gold);}
+.sec-title{font-family:var(--dis);font-size:clamp(2rem,5vw,3.5rem);letter-spacing:2px;line-height:.95;margin-bottom:40px;}
+.sec-title span{color:var(--gold);}
+.proj-hero{display:grid;grid-template-columns:1fr auto;align-items:flex-end;margin-bottom:44px;padding-bottom:28px;border-bottom:1px solid var(--wire);}
+.proj-number{font-family:var(--mono);font-size:.56rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.proj-title{font-family:var(--dis);font-size:clamp(2.8rem,6vw,5.5rem);letter-spacing:2px;line-height:.95;color:var(--fg);}
+.proj-title span{color:var(--gold);}
+.proj-meta{text-align:right;font-family:var(--mono);font-size:.58rem;color:var(--fg3);line-height:2.2;letter-spacing:1px;}
+
+/* STAT ROW */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px;}
+.stat-box{background:var(--lift);border:1px solid var(--wire);border-radius:var(--r);padding:22px;position:relative;overflow:hidden;transition:border-color .25s,transform .25s;}
+.stat-box:hover{border-color:rgba(245,200,66,.3);transform:translateY(-3px);}
+.stat-box::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(245,200,66,.04) 0%,transparent 60%);pointer-events:none;}
+.stat-num{font-family:var(--dis);font-size:3rem;color:var(--gold);letter-spacing:1px;line-height:1;margin-bottom:7px;}
+.stat-sub{font-family:var(--mono);font-size:.54rem;color:var(--fg3);text-transform:uppercase;letter-spacing:2px;}
+.stat-desc{font-size:.78rem;color:var(--fg2);margin-top:7px;line-height:1.5;}
+
+/* CHART GRID */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px;}
+.chart-panel{background:var(--lift);border:1px solid var(--wire);border-radius:var(--r);padding:26px;transition:border-color .25s;position:relative;overflow:hidden;}
+.chart-panel:hover{border-color:rgba(245,200,66,.25);}
+.chart-panel::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--gold) 0%,transparent 60%);opacity:0;transition:opacity .3s;}
+.chart-panel:hover::after{opacity:1;}
+.chart-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--wire2);}
+.chart-name{font-family:var(--mono);font-size:.56rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--fg2);}
+.chart-type{font-family:var(--mono);font-size:.5rem;padding:3px 9px;border-radius:20px;background:rgba(245,200,66,.1);color:var(--gold);border:1px solid rgba(245,200,66,.2);letter-spacing:1px;}
+.chart-area{height:200px;position:relative;}
+.findings{margin-top:18px;}
+.finding{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--wire2);font-size:.8rem;color:var(--fg2);line-height:1.55;}
+.finding:last-child{border-bottom:none;padding-bottom:0;}
+.f-icon{color:var(--gold);flex-shrink:0;font-size:.85rem;margin-top:1px;}
+.finding b{color:var(--fg);font-weight:600;}
+
+/* ── ABOUT ── */
+#p-about{padding:40px 60px 80px;}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+.about-card{background:var(--lift);border:1px solid var(--wire);border-radius:var(--r);padding:30px;position:relative;overflow:hidden;transition:border-color .25s,transform .25s;}
+.about-card:hover{border-color:rgba(245,200,66,.25);transform:translateY(-2px);}
+.about-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(245,200,66,.03),transparent 50%);pointer-events:none;}
+.card-header{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--wire);}
+.card-icon{width:34px;height:34px;border-radius:8px;background:rgba(245,200,66,.12);display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+.card-ttl{font-family:var(--mono);font-size:.58rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);}
+.about-body{font-size:.88rem;color:var(--fg2);line-height:1.85;text-align:justify;}
+.about-body strong{color:var(--fg);}
+.skill-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px;}
+.sk{font-family:var(--mono);font-size:.56rem;padding:5px 12px;border-radius:5px;background:rgba(0,212,200,.07);color:var(--teal);border:1px solid rgba(0,212,200,.18);letter-spacing:.5px;white-space:nowrap;transition:background .2s,transform .2s;}
+.sk:hover{background:rgba(0,212,200,.14);transform:translateY(-2px);}
+
+/* EXPERIENCE CARDS */
+.exp-card{background:var(--lift);border:1px solid var(--wire);border-radius:var(--r);padding:28px;margin-bottom:16px;position:relative;overflow:hidden;transition:border-color .25s;}
+.exp-card:hover{border-color:rgba(245,200,66,.25);}
+.exp-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--gold),var(--teal));}
+.exp-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.exp-role{font-size:1.05rem;font-weight:600;color:var(--fg);margin-bottom:4px;}
+.exp-company{font-family:var(--mono);font-size:.6rem;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;}
+.exp-date{font-family:var(--mono);font-size:.56rem;color:var(--fg3);letter-spacing:1px;background:var(--raise);padding:5px 12px;border-radius:20px;border:1px solid var(--wire);white-space:nowrap;}
+.exp-bullets{list-style:none;display:flex;flex-direction:column;gap:9px;}
+.exp-bullets li{font-size:.83rem;color:var(--fg2);padding-left:18px;position:relative;line-height:1.6;}
+.exp-bullets li::before{content:'›';position:absolute;left:0;color:var(--gold);font-weight:700;}
+.exp-bullets li strong{color:var(--fg);}
+
+/* CERT GRID */
+.cert-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+.cert{background:var(--raise);border:1px solid var(--wire);border-radius:var(--rsm);padding:16px 18px;display:flex;gap:14px;align-items:flex-start;transition:border-color .25s;}
+.cert:hover{border-color:rgba(245,200,66,.3);}
+.cert-num{font-family:var(--dis);font-size:1.8rem;color:rgba(245,200,66,.2);line-height:1;flex-shrink:0;min-width:30px;}
+.cert-name{font-size:.84rem;font-weight:600;color:var(--fg);margin-bottom:3px;}
+.cert-issuer{font-family:var(--mono);font-size:.56rem;color:var(--fg3);letter-spacing:1px;}
+.cert-date{font-family:var(--mono);font-size:.52rem;color:var(--lav);margin-top:4px;}
+
+/* TIMELINE */
+.timeline{padding-left:20px;border-left:1px solid var(--wire);}
+.tl-item{position:relative;padding:0 0 26px 26px;}
+.tl-item:last-child{padding-bottom:0;}
+.tl-dot{position:absolute;left:-5px;top:4px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px rgba(245,200,66,.5);}
+.tl-date{font-family:var(--mono);font-size:.54rem;color:var(--fg3);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
+.tl-title{font-size:.9rem;font-weight:600;color:var(--fg);margin-bottom:4px;}
+.tl-sub{font-size:.78rem;color:var(--fg2);line-height:1.5;}
+
+/* CONTACT STRIP */
+.contact-strip{background:var(--lift);border:1px solid var(--wire);border-radius:var(--r);padding:30px 36px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;flex-wrap:wrap;gap:20px;}
+.contact-strip::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(245,200,66,.05) 0%,transparent 50%);pointer-events:none;}
+.contact-big{font-family:var(--dis);font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:2px;color:var(--fg);}
+.contact-big span{color:var(--gold);}
+.contact-sub{font-family:var(--mono);font-size:.58rem;color:var(--fg3);letter-spacing:2px;margin-top:5px;}
+.contact-links{display:flex;gap:12px;flex-wrap:wrap;}
+.contact-link{font-family:var(--mono);font-size:.58rem;padding:11px 20px;border-radius:6px;text-decoration:none;letter-spacing:1.5px;text-transform:uppercase;cursor:none;transition:all .2s;display:inline-flex;align-items:center;gap:7px;}
+.contact-link.gold{background:var(--gold);color:var(--ink);font-weight:700;}
+.contact-link.gold:hover{background:var(--gold2);transform:translateY(-2px);}
+.contact-link.outline{border:1px solid var(--wire);color:var(--fg2);}
+.contact-link.outline:hover{border-color:rgba(255,255,255,.2);color:var(--fg);}
+.contact-link.teal-btn{border:1px solid rgba(0,212,200,.3);color:var(--teal);background:rgba(0,212,200,.06);}
+.contact-link.teal-btn:hover{background:rgba(0,212,200,.12);}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(245,200,66,.3);border-radius:2px;}
+
+/* RESPONSIVE */
+@media(max-width:1024px){
+  .topnav{padding:16px 28px;}
+  #p-home{padding:0 28px 60px;grid-template-columns:1fr;}
+  .hero-right{grid-column:1;}
+  .hero-left{padding-right:0;}
+  .proj-page,#p-about{padding:32px 28px 60px;}
+  .chart-grid,.about-grid,.cert-row{grid-template-columns:1fr;}
+  .stat-row{grid-template-columns:1fr 1fr;}
+  .kpi-strip{grid-template-columns:1fr 1fr;}
+  .proj-hero{grid-template-columns:1fr;}
+  .proj-meta{text-align:left;margin-top:12px;}
+  .contact-strip{flex-direction:column;align-items:flex-start;}
 }
-
-/* ── GRID NOISE BACKGROUND ── */
-body::before {
-  content: '';
-  position: fixed; inset: 0; z-index: 0;
-  background-image:
-    linear-gradient(rgba(0,229,195,0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,229,195,0.03) 1px, transparent 1px);
-  background-size: 60px 60px;
-  pointer-events: none;
-}
-
-/* ── GLOW ORBS ── */
-.orb {
-  position: fixed; border-radius: 50%; pointer-events: none; filter: blur(100px); z-index: 0;
-}
-.orb-1 { width: 500px; height: 500px; background: rgba(0,229,195,0.06); top: -150px; left: -100px; }
-.orb-2 { width: 400px; height: 400px; background: rgba(124,77,255,0.07); bottom: 0; right: -100px; }
-.orb-3 { width: 300px; height: 300px; background: rgba(255,77,124,0.05); top: 40%; left: 40%; }
-
-/* ── LAYOUT ── */
-.layout { display: flex; position: relative; z-index: 1; min-height: 100vh; }
-
-/* ── SIDEBAR ── */
-.sidebar {
-  width: 260px; flex-shrink: 0;
-  position: sticky; top: 0; height: 100vh;
-  background: rgba(13,15,26,0.9);
-  backdrop-filter: blur(24px);
-  border-right: 1px solid var(--border);
-  display: flex; flex-direction: column;
-  padding: 44px 32px;
-  overflow: hidden;
-}
-.sidebar::before {
-  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-  background: linear-gradient(90deg, var(--accent), var(--accent2));
-}
-
-.logo {
-  font-family: 'Space Mono', monospace;
-  font-size: 0.7rem; letter-spacing: 3px; text-transform: uppercase;
-  color: var(--accent); margin-bottom: 48px;
-}
-.logo span { color: var(--muted); }
-
-.nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
-
-.nav-item {
-  display: flex; align-items: center; gap: 12px;
-  padding: 10px 12px; border-radius: 8px;
-  cursor: pointer; transition: all 0.25s;
-  border: 1px solid transparent;
-  font-family: 'Space Mono', monospace;
-  font-size: 0.62rem; letter-spacing: 1.5px; text-transform: uppercase;
-  color: var(--muted);
-}
-.nav-item:hover { color: var(--text); background: rgba(255,255,255,0.04); }
-.nav-item.active {
-  color: var(--accent);
-  background: rgba(0,229,195,0.07);
-  border-color: rgba(0,229,195,0.2);
-}
-
-.nav-num {
-  font-size: 0.55rem; color: var(--muted); min-width: 16px;
-}
-.nav-item.active .nav-num { color: var(--accent); }
-
-.sidebar-footer {
-  border-top: 1px solid var(--border);
-  padding-top: 24px;
-  font-family: 'Space Mono', monospace;
-  font-size: 0.58rem; color: var(--muted);
-  line-height: 2;
-}
-.status-dot {
-  display: inline-block; width: 6px; height: 6px;
-  background: var(--accent); border-radius: 50%;
-  margin-right: 6px; animation: pulse 2s infinite;
-}
-@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
-
-/* ── MAIN ── */
-.main {
-  flex: 1; overflow-y: auto; overflow-x: hidden;
-  scroll-behavior: smooth;
-}
-
-/* ── PAGES ── */
-.page { display: none; min-height: 100vh; padding: 56px 60px; }
-.page.active { display: block; animation: fadeUp 0.4s ease-out; }
-@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
-
-/* ── PAGE HEADERS ── */
-.page-tag {
-  font-family: 'Space Mono', monospace;
-  font-size: 0.62rem; letter-spacing: 3px; text-transform: uppercase;
-  color: var(--accent); margin-bottom: 12px;
-  display: flex; align-items: center; gap: 10px;
-}
-.page-tag::before { content: ''; display: block; width: 24px; height: 1px; background: var(--accent); }
-
-.hero-title {
-  font-size: clamp(2.4rem, 5vw, 3.8rem);
-  font-weight: 800; line-height: 1.08;
-  margin-bottom: 32px; letter-spacing: -1.5px;
-}
-.hero-title .accent { color: var(--accent); }
-.hero-title .accent2 { color: var(--accent2); }
-
-/* ── BIO CARDS ── */
-.bio-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px; }
-.bio-grid-top { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; margin-bottom: 16px; }
-
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px; padding: 24px;
-  position: relative; overflow: hidden;
-  transition: border-color 0.25s, transform 0.25s;
-}
-.card:hover { border-color: rgba(0,229,195,0.2); transform: translateY(-2px); }
-.card::after {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(135deg, rgba(0,229,195,0.03) 0%, transparent 60%);
-  pointer-events: none;
-}
-
-.card-label {
-  font-family: 'Space Mono', monospace;
-  font-size: 0.58rem; letter-spacing: 2.5px; text-transform: uppercase;
-  color: var(--accent); margin-bottom: 14px;
-  padding-bottom: 10px; border-bottom: 1px solid var(--border);
-}
-
-.card-text {
-  font-size: 0.88rem; color: var(--dim); line-height: 1.75; text-align: justify;
-}
-
-/* ── SKILLS ── */
-.skill-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
-.skill {
-  font-family: 'Space Mono', monospace;
-  font-size: 0.58rem; padding: 5px 11px; border-radius: 5px;
-  background: rgba(0,229,195,0.08);
-  color: var(--accent); border: 1px solid rgba(0,229,195,0.18);
-  letter-spacing: 0.5px; white-space: nowrap;
-}
-
-/* ── CERT ITEM ── */
-.cert-item {
-  display: flex; align-items: flex-start; gap: 10px;
-  margin-bottom: 14px; padding-bottom: 14px;
-  border-bottom: 1px solid var(--border);
-}
-.cert-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-.cert-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
-.cert-name { font-size: 0.83rem; color: var(--text); font-weight: 600; margin-bottom: 2px; }
-.cert-sub { font-size: 0.75rem; color: var(--muted); }
-
-/* ── STAT CARDS ── */
-.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
-.stat-card {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 10px; padding: 18px 20px;
-}
-.stat-val { font-size: 1.8rem; font-weight: 800; color: var(--accent); letter-spacing: -1px; }
-.stat-label { font-family: 'Space Mono', monospace; font-size: 0.58rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 4px; }
-
-/* ── DASHBOARD ── */
-.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-
-.chart-card {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 12px; padding: 24px;
-  transition: border-color 0.25s;
-}
-.chart-card:hover { border-color: rgba(0,229,195,0.2); }
-.chart-card.full { grid-column: 1 / -1; }
-
-.chart-header {
-  font-family: 'Space Mono', monospace;
-  font-size: 0.6rem; letter-spacing: 2.5px; text-transform: uppercase;
-  color: var(--accent); margin-bottom: 16px;
-  padding-bottom: 10px; border-bottom: 1px solid var(--border);
-  display: flex; justify-content: space-between; align-items: center;
-}
-.chart-badge {
-  background: rgba(0,229,195,0.1); border: 1px solid rgba(0,229,195,0.2);
-  color: var(--accent); padding: 2px 8px; border-radius: 4px; font-size: 0.55rem;
-}
-
-.chart-wrap { height: 220px; position: relative; }
-
-.insights { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
-.insight {
-  display: flex; gap: 10px; align-items: flex-start;
-  margin-bottom: 8px; font-size: 0.78rem; color: var(--dim); line-height: 1.5;
-}
-.insight::before { content: '›'; color: var(--accent); font-weight: 700; flex-shrink: 0; margin-top: -1px; }
-.insight:last-child { margin-bottom: 0; }
-.insight b { color: var(--text); font-weight: 600; }
-
-/* ── SECTION TITLE ── */
-.section-title {
-  font-size: 1.6rem; font-weight: 800; letter-spacing: -0.5px;
-  margin-bottom: 24px;
-}
-.section-title span { color: var(--accent); }
-
-/* ── SCROLLBAR ── */
-.main::-webkit-scrollbar { width: 4px; }
-.main::-webkit-scrollbar-track { background: transparent; }
-.main::-webkit-scrollbar-thumb { background: rgba(0,229,195,0.3); border-radius: 2px; }
-
-/* ── RESPONSIVE ── */
-@media (max-width: 900px) {
-  .sidebar { width: 220px; padding: 32px 20px; }
-  .page { padding: 40px 28px; }
-  .bio-grid, .bio-grid-top, .dash-grid, .stats-row { grid-template-columns: 1fr; }
-  .chart-card.full { grid-column: 1; }
-  .hero-title { font-size: 2.2rem; }
-}
-@media (max-width: 640px) {
-  .layout { flex-direction: column; }
-  .sidebar { width: 100%; height: auto; position: relative; flex-direction: row; flex-wrap: wrap; gap: 8px; }
-  .nav { flex-direction: row; flex-wrap: wrap; }
-  .page { padding: 28px 20px; }
+@media(max-width:640px){
+  .topnav{padding:12px 16px;}
+  .topnav-status{display:none;}
+  .nav-pill{padding:6px 10px;font-size:.5rem;}
+  .proj-page,#p-about{padding:22px 16px 60px;}
+  .stat-row,.kpi-strip,.cert-row{grid-template-columns:1fr;}
+  .hero-name{font-size:3.6rem;}
+  .ticker-wrap{margin:36px -16px 0;}
 }
 </style>
 </head>
 <body>
-<div class="orb orb-1"></div>
-<div class="orb orb-2"></div>
-<div class="orb orb-3"></div>
+<div id="cur"></div>
+<div id="cur-ring"></div>
+<div id="grain"></div>
+<div class="glow-1"></div><div class="glow-2"></div><div class="glow-3"></div>
 
-<div class="layout">
-
-  <!-- SIDEBAR -->
-  <aside class="sidebar">
-    <div class="logo">PK<span>.analyst</span></div>
-    <nav class="nav">
-      <div class="nav-item active" onclick="tab('bio', this)">
-        <span class="nav-num">01</span> Profile
-      </div>
-      <div class="nav-item" onclick="tab('uber', this)">
-        <span class="nav-num">02</span> Uber Rides
-      </div>
-      <div class="nav-item" onclick="tab('eats', this)">
-        <span class="nav-num">03</span> Uber Eats
-      </div>
-      <div class="nav-item" onclick="tab('hr', this)">
-        <span class="nav-num">04</span> HR Systems
-      </div>
-      <div class="nav-item" onclick="tab('pizza', this)">
-        <span class="nav-num">05</span> Pizza Ops
-      </div>
-    </nav>
-    <div class="sidebar-footer">
-      <div><span class="status-dot"></span>Open to Work</div>
-      <div>B.Tech ECE · JNTUH 2024</div>
-      <div>PCEP™ Certified</div>
-      <div>Hyderabad, India</div>
-    </div>
-  </aside>
-
-  <main class="main">
-
-    <!-- PAGE: BIO -->
-    <section id="bio" class="page active">
-      <div class="page-tag">01 · Profile</div>
-      <h1 class="hero-title">
-        Engineering<br>
-        <span class="accent">Logical</span> <span class="accent2">Insights.</span>
-      </h1>
-
-      <div class="bio-grid-top">
-        <div class="card">
-          <div class="card-label">Objective &amp; Background</div>
-          <p class="card-text">
-            B.Tech Graduate (2024) specializing in <strong style="color:var(--text)">Electronics &amp; Communication Engineering</strong>. I apply engineering-grade logic to complex data problems — building automated ETL pipelines in <strong style="color:var(--text)">Python &amp; SQL</strong>, and transforming raw data into executive-level dashboards. Trained in a high-intensity Data Science &amp; AI workshop covering predictive modeling and statistical visualization.
-          </p>
-          <div class="skill-grid">
-            <span class="skill">Python (Pandas/NumPy)</span>
-            <span class="skill">MySQL</span>
-            <span class="skill">Power BI (DAX)</span>
-            <span class="skill">Excel VBA</span>
-            <span class="skill">Tableau</span>
-            <span class="skill">ETL Pipelines</span>
-            <span class="skill">Statistical Modeling</span>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-label">Certifications</div>
-          <div class="cert-item">
-            <div class="cert-dot"></div>
-            <div>
-              <div class="cert-name">PCEP™ Certified Python Programmer</div>
-              <div class="cert-sub">Python Institute</div>
-            </div>
-          </div>
-          <div class="cert-item">
-            <div class="cert-dot"></div>
-            <div>
-              <div class="cert-name">Data Analytics Simulation</div>
-              <div class="cert-sub">Accenture</div>
-            </div>
-          </div>
-          <div class="cert-item">
-            <div class="cert-dot"></div>
-            <div>
-              <div class="cert-name">Advanced BI Visualization Bootcamp</div>
-              <div class="cert-sub">Professional Development</div>
-            </div>
-          </div>
-          <div class="cert-item">
-            <div class="cert-dot"></div>
-            <div>
-              <div class="cert-name">Data Cleaning Specialist</div>
-              <div class="cert-sub">Professional Certification</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="bio-grid">
-        <div class="card">
-          <div class="card-label">Core Strengths</div>
-          <p class="card-text">Advanced data wrangling, ETL pipeline automation, and root-cause analysis across large-scale datasets.</p>
-        </div>
-        <div class="card">
-          <div class="card-label">Toolchain</div>
-          <p class="card-text">End-to-end from SQL extraction to Power BI dashboards; Python for automation and predictive models.</p>
-        </div>
-        <div class="card">
-          <div class="card-label">Domain Exposure</div>
-          <p class="card-text">Mobility logistics, food-tech, HR analytics, and restaurant revenue operations.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- PAGE: UBER RIDES -->
-    <section id="uber" class="page">
-      <div class="page-tag">02 · Project</div>
-      <h2 class="section-title">Uber Rides <span>Logistics Analysis</span></h2>
-
-      <div class="stats-row">
-        <div class="stat-card">
-          <div class="stat-val">150K+</div>
-          <div class="stat-label">Rows Analyzed</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-val">74.7%</div>
-          <div class="stat-label">Completion Baseline</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-val">7,954</div>
-          <div class="stat-label">Peak Completions (Mar)</div>
-        </div>
-      </div>
-
-      <div class="dash-grid">
-        <div class="chart-card">
-          <div class="chart-header">
-            Trip Outcome Distribution
-            <span class="chart-badge">Bar</span>
-          </div>
-          <div class="chart-wrap"><canvas id="cUber1"></canvas></div>
-          <div class="insights">
-            <div class="insight">Analyzed a 150,000+ row dataset to visualize regional ride fulfillment ratios.</div>
-            <div class="insight">Cancellation rate of <b>18.7%</b> flagged as primary metric for driver reliability scoring.</div>
-          </div>
-        </div>
-        <div class="chart-card">
-          <div class="chart-header">
-            Monthly Completion Trend
-            <span class="chart-badge">Line</span>
-          </div>
-          <div class="chart-wrap"><canvas id="cUber2"></canvas></div>
-          <div class="insights">
-            <div class="insight">Identified a peak performance ceiling of <b>7,954 completions</b> in March.</div>
-            <div class="insight">Correlated demand dips in September with local seasonal driver availability.</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PAGE: UBER EATS -->
-    <section id="eats" class="page">
-      <div class="page-tag">03 · Project</div>
-      <h2 class="section-title">Uber Eats <span>Merchant Intelligence</span></h2>
-
-      <div class="stats-row">
-        <div class="stat-card">
-          <div class="stat-val">30K+</div>
-          <div class="stat-label">Merchants Analyzed</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-val">23,039</div>
-          <div class="stat-label">Budget Partners</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-val">4.61</div>
-          <div class="stat-label">Top Tier Rating</div>
-        </div>
-      </div>
-
-      <div class="dash-grid">
-        <div class="chart-card">
-          <div class="chart-header">
-            Merchant Pricing Segments
-            <span class="chart-badge">Doughnut</span>
-          </div>
-          <div class="chart-wrap"><canvas id="cEats1"></canvas></div>
-          <div class="insights">
-            <div class="insight">Categorized 30,000+ US merchants into four distinct pricing tiers ($ to $$$$).</div>
-            <div class="insight">Verified that <b>23,039 Budget partners</b> drive the highest platform volume.</div>
-          </div>
-        </div>
-        <div class="chart-card">
-          <div class="chart-header">
-            Satisfaction Score by Tier
-            <span class="chart-badge">Bar</span>
-          </div>
-          <div class="chart-wrap"><canvas id="cEats2"></canvas></div>
-          <div class="insights">
-            <div class="insight">Discovered that <b>Premium ($$$)</b> merchants hold the highest rating of 4.61.</div>
-            <div class="insight">Proved that luxury pricing does not guarantee customer loyalty.</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PAGE: HR -->
-    <section id="hr" class="page">
-      <div class="page-tag">04 · Project</div>
-      <h2 class="section-title">HR Workforce <span>Dynamics</span></h2>
-
-      <div class="stats-row">
-        <div class="stat-card">
-          <div class="stat-val">4.8/5</div>
-          <div class="stat-label">Production Engagement</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-val">36mo</div>
-          <div class="stat-label">Predictive Cycle</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-val">2011</div>
-          <div class="stat-label">Retention Spike Year</div>
-        </div>
-      </div>
-
-      <div class="dash-grid">
-        <div class="chart-card">
-          <div class="chart-header">
-            Dept. Engagement Radar
-            <span class="chart-badge">Radar</span>
-          </div>
-          <div class="chart-wrap"><canvas id="cHR1"></canvas></div>
-          <div class="insights">
-            <div class="insight">Mapped <b>4.8/5 engagement</b> scores within the core Production department.</div>
-            <div class="insight">Built a balanced scorecard to evaluate workforce health beyond simple output.</div>
-          </div>
-        </div>
-        <div class="chart-card">
-          <div class="chart-header">
-            Attrition Volatility Timeline
-            <span class="chart-badge">Line</span>
-          </div>
-          <div class="chart-wrap"><canvas id="cHR2"></canvas></div>
-          <div class="insights">
-            <div class="insight">Detected <b>retention spikes</b> in historical cycles from 2011 and 2014.</div>
-            <div class="insight">Established a 36-month predictive cycle to forecast future turnover risks.</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PAGE: PIZZA -->
-    <section id="pizza" class="page">
-      <div class="page-tag">05 · Project</div>
-      <h2 class="section-title">Revenue <span>Operations Analysis</span></h2>
-
-      <div class="stats-row">
-        <div class="stat-card">
-          <div class="stat-val">37.9%</div>
-          <div class="stat-label">Wed Peak Occupancy</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-val">+5%</div>
-          <div class="stat-label">Projected Revenue Lift</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-val">490</div>
-          <div class="stat-label">Low Performer (Brie)</div>
-        </div>
-      </div>
-
-      <div class="dash-grid">
-        <div class="chart-card">
-          <div class="chart-header">
-            Weekly Peak Utilization
-            <span class="chart-badge">Area</span>
-          </div>
-          <div class="chart-wrap"><canvas id="cPizza1"></canvas></div>
-          <div class="insights">
-            <div class="insight">Pinned <b>Wednesday at 37.9%</b> as the highest mid-week occupancy peak.</div>
-            <div class="insight">Projected a 5% revenue increase by targeting mid-week marketing offers.</div>
-          </div>
-        </div>
-        <div class="chart-card">
-          <div class="chart-header">
-            Inventory Risk Assessment
-            <span class="chart-badge">Bar</span>
-          </div>
-          <div class="chart-wrap"><canvas id="cPizza2"></canvas></div>
-          <div class="insights">
-            <div class="insight">Flagged the <b>Brie Carre pizza</b> for removal due to critically low (490) order volume.</div>
-            <div class="insight">Streamlined inventory by focusing on high-performing classic items.</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-  </main>
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-name">PAVAN <span>KASAGANI</span></div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <div class="loader-tag">Data Analyst · Hyderabad</div>
 </div>
 
+<div id="app">
+
+  <!-- NAV -->
+  <nav class="topnav">
+    <div class="topnav-logo">PK<em>.</em>ANALYST</div>
+    <div class="topnav-pills">
+      <button class="nav-pill active"  onclick="go('home',this)">Home</button>
+      <button class="nav-pill" onclick="go('about',this)">About</button>
+      <button class="nav-pill" onclick="go('uber',this)">Uber Rides</button>
+      <button class="nav-pill" onclick="go('eats',this)">Uber Eats</button>
+      <button class="nav-pill" onclick="go('hr',this)">HR Analytics</button>
+      <button class="nav-pill" onclick="go('pizza',this)">Pizza Ops</button>
+    </div>
+    <div class="topnav-status"><div class="pulse-dot"></div>OPEN TO WORK</div>
+  </nav>
+
+  <!-- ════════════════ HOME ════════════════ -->
+  <section id="p-home" class="page active">
+    <div class="hero-left">
+      <div class="hero-eyebrow">Data Analyst · Hyderabad, India</div>
+      <h1 class="hero-name">PAVAN<span class="line2">KASAGANI</span></h1>
+      <p class="hero-desc">
+        B.Tech ECE graduate who turns <strong>chaotic datasets into clarity</strong>.
+        I build automated ETL pipelines, interactive Power BI &amp; Tableau dashboards,
+        and <strong>predictive models</strong> that drive real business decisions —
+        from 150K-row ride logs to HR attrition cycles to restaurant revenue ops.
+      </p>
+      <div class="hero-cta-row">
+        <button class="btn-primary" onclick="go('about',document.querySelectorAll('.nav-pill')[1])">View Profile →</button>
+        <a class="btn-ghost" href="mailto:pawankasagani@gmail.com">✉ Email Me</a>
+      </div>
+      <div class="hero-contact-row">
+        <a class="hero-contact-item" href="mailto:pawankasagani@gmail.com"><span class="ic">✉</span>pawankasagani@gmail.com</a>
+        <a class="hero-contact-item" href="tel:+919908743795"><span class="ic">☎</span>+91 9908743795</a>
+        <a class="hero-contact-item" href="https://linkedin.com/in/pavan-kasagani-860591207" target="_blank"><span class="ic">in</span>LinkedIn</a>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="terminal-card">
+        <div class="terminal-header">
+          <div class="t-dot r"></div><div class="t-dot y"></div><div class="t-dot g"></div>
+          &nbsp;&nbsp;pavan@analyst ~ $
+        </div>
+        <div class="terminal-body">
+          <div><span class="t-prompt">❯</span> <span class="t-key">whoami</span></div>
+          <div>&nbsp;&nbsp;<span class="t-val">Pavan Kasagani</span> — Data Analyst · B.Tech ECE 2024</div>
+          <div><span class="t-prompt">❯</span> <span class="t-key">skills --core</span></div>
+          <div>&nbsp;&nbsp;<span class="t-val">Python (PCEP™)</span> · <span class="t-val">MySQL</span> · <span class="t-val">Power BI</span> · <span class="t-val">Tableau</span></div>
+          <div><span class="t-prompt">❯</span> <span class="t-key">experience</span></div>
+          <div>&nbsp;&nbsp;<span class="t-val">Data Analytics Intern</span> @ Unified Mentor</div>
+          <div><span class="t-prompt">❯</span> <span class="t-key">contact --info</span></div>
+          <div>&nbsp;&nbsp;<span class="t-val">pawankasagani@gmail.com</span></div>
+          <div>&nbsp;&nbsp;<span class="t-val">+91 9908743795</span> · Hyderabad 🟢</div>
+          <div><span class="t-prompt">❯</span> <span class="t-cursor"></span></div>
+        </div>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi"><div class="kpi-val">150K+</div><div class="kpi-label">Rows Processed</div></div>
+        <div class="kpi"><div class="kpi-val">7</div><div class="kpi-label">Datasets (Intern)</div></div>
+        <div class="kpi"><div class="kpi-val">4</div><div class="kpi-label">Certifications</div></div>
+        <div class="kpi"><div class="kpi-val">PCEP™</div><div class="kpi-label">Python Certified</div></div>
+      </div>
+    </div>
+
+    <div class="ticker-wrap" style="grid-column:1/-1">
+      <div class="ticker-track" id="ticker"></div>
+    </div>
+  </section>
+
+  <!-- ════════════════ ABOUT ════════════════ -->
+  <section id="p-about" class="page">
+    <div class="sec-label">00 · Profile</div>
+    <div class="sec-title">THE ANALYST <span>BEHIND THE DATA</span></div>
+
+    <!-- BIO + SKILLS -->
+    <div class="about-grid" style="margin-bottom:18px;">
+      <div class="about-card">
+        <div class="card-header"><div class="card-icon">🧠</div><div class="card-ttl">Summary</div></div>
+        <p class="about-body">
+          <strong>Data Analyst</strong> with hands-on experience transforming raw, messy datasets into executive-ready dashboards and strategic insights. Proficient in <strong>Python, SQL, Power BI, and Tableau</strong> — applied across a 7-dataset analytics simulation for a real-world social media client. Delivered a full analytics workflow (<strong>ETL → modeling → visualization → stakeholder presentation</strong>) end-to-end. Ready to bring the same rigor to data problems at scale.
+        </p>
+        <div class="skill-row">
+          <span class="sk">Python · Pandas · NumPy</span>
+          <span class="sk">MySQL · Window Fns</span>
+          <span class="sk">Power BI · DAX</span>
+          <span class="sk">Tableau</span>
+          <span class="sk">Excel VBA · Power Query</span>
+          <span class="sk">ETL Pipelines</span>
+          <span class="sk">Feature Engineering</span>
+          <span class="sk">Data Storytelling</span>
+          <span class="sk">Stakeholder Presentations</span>
+        </div>
+      </div>
+      <div class="about-card">
+        <div class="card-header"><div class="card-icon">📋</div><div class="card-ttl">Education & Journey</div></div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-date">2020 — 2024</div>
+            <div class="tl-title">B.Tech · Electronics &amp; Communication</div>
+            <div class="tl-sub">Brilliant Institute of Engineering &amp; Technology, JNTUH · 62% — Built strong foundations in signal logic, engineering mathematics, and systems thinking.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-date">Feb – Mar 2025</div>
+            <div class="tl-title">Data Analytics Intern · Unified Mentor</div>
+            <div class="tl-sub">Analyzed 7 real-world datasets, built end-to-end analytical projects, designed Power BI &amp; Tableau dashboards, and delivered boardroom-ready presentations.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-date">Jan 2025</div>
+            <div class="tl-title">Accenture Data Analytics Simulation · Forage</div>
+            <div class="tl-sub">Processed 7 datasets, identified Top 5 content categories, delivered executive narrative via slide deck and video.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-date">Nov 2022</div>
+            <div class="tl-title">PCEP™ Certified Python Programmer</div>
+            <div class="tl-sub">Python Institute — Validates proficiency in Python fundamentals, data types, control flow, and OOP basics.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPERIENCE -->
+    <div class="sec-label" style="margin-bottom:14px;">Work Experience</div>
+    <div class="exp-card">
+      <div class="exp-header">
+        <div>
+          <div class="exp-role">Data Analytics Intern</div>
+          <div class="exp-company">Unified Mentor</div>
+        </div>
+        <div class="exp-date">Feb 2025 – Mar 2025</div>
+      </div>
+      <ul class="exp-bullets">
+        <li>Analyzed <strong>7 real-world datasets</strong> for a social media client — uncovering content trend patterns that directly shaped the client's platform strategy recommendation.</li>
+        <li>Built <strong>2 end-to-end analytical projects</strong> independently, covering the full pipeline: raw data ingestion → ETL → predictive modelling → business insight extraction.</li>
+        <li>Designed <strong>interactive Power BI and Tableau dashboards</strong> tracking KPIs across engagement, reach, and growth — eliminating manual spreadsheet-based reporting.</li>
+        <li>Delivered a <strong>boardroom-ready PowerPoint deck + recorded video presentation</strong> communicating findings to simulated client stakeholders — demonstrating readiness for client-facing roles.</li>
+        <li>Applied <strong>Excel advanced functions</strong> (pivot tables, VLOOKUP, Power Query) to clean and restructure multi-source datasets — resolving inconsistencies that would have skewed analysis outputs.</li>
+      </ul>
+    </div>
+
+    <!-- PROJECTS (B.Tech) -->
+    <div class="sec-label" style="margin-bottom:14px;">Academic Project</div>
+    <div class="exp-card">
+      <div class="exp-header">
+        <div>
+          <div class="exp-role">Rain/Snow Removal Algorithm</div>
+          <div class="exp-company">B.Tech Final Year Project</div>
+        </div>
+        <div class="exp-date">2023 – 2024</div>
+      </div>
+      <ul class="exp-bullets">
+        <li>Engineered a <strong>Scatter Inpainting Algorithm</strong> that restored weather-degraded images by scanning pixel color values at seed points — achieving boundary-aware reconstruction of damaged regions.</li>
+        <li>Applied <strong>PDIP</strong> (Principal Direction of Image Patch) and <strong>SVCC</strong> (Singular Vector Centralized Clustering) to preserve structural detail in repaired image zones.</li>
+        <li>Built a solution with direct applicability to <strong>satellite communication, UAV navigation, and digital imaging</strong> systems — industries where image clarity is mission-critical.</li>
+      </ul>
+    </div>
+
+    <!-- CERTIFICATIONS -->
+    <div class="sec-label" style="margin-bottom:14px;">Certifications</div>
+    <div class="cert-row" style="margin-bottom:24px;">
+      <div class="cert"><div class="cert-num">01</div><div><div class="cert-name">PCEP™ Certified Python Programmer</div><div class="cert-issuer">Python Institute</div><div class="cert-date">Nov 2022</div></div></div>
+      <div class="cert"><div class="cert-num">02</div><div><div class="cert-name">Data Analytics &amp; Visualization Job Simulation</div><div class="cert-issuer">Accenture · Forage</div><div class="cert-date">Jan 2025</div></div></div>
+      <div class="cert"><div class="cert-num">03</div><div><div class="cert-name">Advanced BI Visualization Bootcamp</div><div class="cert-issuer">Professional Development</div></div></div>
+      <div class="cert"><div class="cert-num">04</div><div><div class="cert-name">Professional Data Cleaning Specialist</div><div class="cert-issuer">Industry Certification</div></div></div>
+    </div>
+
+    <!-- CONTACT -->
+    <div class="contact-strip">
+      <div>
+        <div class="contact-big">READY TO <span>MAKE AN IMPACT.</span></div>
+        <div class="contact-sub">Available for full-time roles · Hyderabad or Remote · Immediate joining</div>
+      </div>
+      <div class="contact-links">
+        <a class="contact-link gold" href="mailto:pawankasagani@gmail.com">✉ pawankasagani@gmail.com</a>
+        <a class="contact-link teal-btn" href="https://linkedin.com/in/pavan-kasagani-860591207" target="_blank">in LinkedIn</a>
+        <a class="contact-link outline" href="tel:+919908743795">☎ +91 9908743795</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ UBER RIDES ════════════════ -->
+  <section id="p-uber" class="page proj-page">
+    <div class="proj-hero">
+      <div>
+        <div class="proj-number">Project 01 · Mobility Analytics</div>
+        <div class="proj-title">UBER <span>RIDES</span><br>LOGISTICS</div>
+      </div>
+      <div class="proj-meta">Dataset: 150,000+ rows<br>Stack: Python · MySQL · Power BI<br>Focus: Completion rate · Seasonality</div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-num">150K+</div><div class="stat-sub">Rows Analyzed</div><div class="stat-desc">Engineered an automated data pipeline to ingest and clean a massive ride dataset for regional analysis.</div></div>
+      <div class="stat-box"><div class="stat-num">74.7%</div><div class="stat-sub">Completion Baseline</div><div class="stat-desc">Established a consistent fulfillment rate baseline across standard months, benchmarked regionally.</div></div>
+      <div class="stat-box"><div class="stat-num">7,954</div><div class="stat-sub">Peak (March)</div><div class="stat-desc">Identified peak performance ceiling in March — correlated to spring demand surge and driver incentive campaigns.</div></div>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-panel">
+        <div class="chart-title"><div class="chart-name">Trip Outcome Distribution</div><div class="chart-type">Bar Chart</div></div>
+        <div class="chart-area"><canvas id="cUber1"></canvas></div>
+        <div class="findings">
+          <div class="finding"><span class="f-icon">◈</span>Analyzed 150K+ rows to visualize regional ride <b>fulfillment ratios</b> across time periods.</div>
+          <div class="finding"><span class="f-icon">◈</span>Cancellation rate of <b>18.7%</b> flagged as critical input for driver reliability scoring models.</div>
+        </div>
+      </div>
+      <div class="chart-panel">
+        <div class="chart-title"><div class="chart-name">Monthly Completion Trend</div><div class="chart-type">Line Chart</div></div>
+        <div class="chart-area"><canvas id="cUber2"></canvas></div>
+        <div class="findings">
+          <div class="finding"><span class="f-icon">◈</span>Peak at <b>7,954 completions</b> in March linked to seasonal demand surge.</div>
+          <div class="finding"><span class="f-icon">◈</span>September dip correlated to local <b>driver availability drop</b> — flagged for operations review.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ UBER EATS ════════════════ -->
+  <section id="p-eats" class="page proj-page">
+    <div class="proj-hero">
+      <div>
+        <div class="proj-number">Project 02 · Food-Tech Intel</div>
+        <div class="proj-title">UBER <span>EATS</span><br>MERCHANT INTEL</div>
+      </div>
+      <div class="proj-meta">Dataset: 30,000+ merchants<br>Stack: Python · Tableau · Excel<br>Focus: Pricing · Satisfaction</div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-num">30K+</div><div class="stat-sub">US Merchants</div><div class="stat-desc">Categorized all US merchants into four distinct pricing tiers using automated Python classification.</div></div>
+      <div class="stat-box"><div class="stat-num">23,039</div><div class="stat-sub">Budget Partners</div><div class="stat-desc">Budget-tier merchants ($) identified as the highest-volume segment — the engine of platform growth.</div></div>
+      <div class="stat-box"><div class="stat-num">4.61★</div><div class="stat-sub">Premium Rating</div><div class="stat-desc">Premium ($$$) tier holds the highest rating — but budget tier satisfaction was competitively close at 4.55.</div></div>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-panel">
+        <div class="chart-title"><div class="chart-name">Market Pricing Segments</div><div class="chart-type">Doughnut</div></div>
+        <div class="chart-area"><canvas id="cEats1"></canvas></div>
+        <div class="findings">
+          <div class="finding"><span class="f-icon">◈</span><b>23,039 Budget partners</b> dominate — over 75% of total merchant volume on the platform.</div>
+          <div class="finding"><span class="f-icon">◈</span>Mapped pricing densities to identify <b>high-margin merchant clusters</b> in top US cities.</div>
+        </div>
+      </div>
+      <div class="chart-panel">
+        <div class="chart-title"><div class="chart-name">Satisfaction by Price Tier</div><div class="chart-type">Bar Chart</div></div>
+        <div class="chart-area"><canvas id="cEats2"></canvas></div>
+        <div class="findings">
+          <div class="finding"><span class="f-icon">◈</span><b>Premium ($$$)</b> holds the highest rating of 4.61 — gap versus budget is only 0.06★.</div>
+          <div class="finding"><span class="f-icon">◈</span>Proved that <b>luxury pricing ≠ customer loyalty</b> — satisfaction is driven by reliability, not price.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ HR ════════════════ -->
+  <section id="p-hr" class="page proj-page">
+    <div class="proj-hero">
+      <div>
+        <div class="proj-number">Project 03 · People Analytics</div>
+        <div class="proj-title">HR <span>WORKFORCE</span><br>DYNAMICS</div>
+      </div>
+      <div class="proj-meta">Dataset: Multi-year HR records<br>Stack: Python · Power BI · MySQL<br>Focus: Engagement · Attrition</div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-num">4.8/5</div><div class="stat-sub">Production Engagement</div><div class="stat-desc">Near-perfect engagement score in the core Production dept — benchmarked against all 5 departments.</div></div>
+      <div class="stat-box"><div class="stat-num">36mo</div><div class="stat-sub">Predictive Cycle</div><div class="stat-desc">Established a 36-month attrition forecasting cycle to enable proactive workforce planning.</div></div>
+      <div class="stat-box"><div class="stat-num">2011+</div><div class="stat-sub">Historical Spikes</div><div class="stat-desc">Detected retention anomaly spikes in 2011 and 2014 — used to calibrate future turnover risk models.</div></div>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-panel">
+        <div class="chart-title"><div class="chart-name">Department Engagement Radar</div><div class="chart-type">Radar</div></div>
+        <div class="chart-area"><canvas id="cHR1"></canvas></div>
+        <div class="findings">
+          <div class="finding"><span class="f-icon">◈</span><b>4.8/5 engagement</b> in Production — highest across all departments, indicating strong culture alignment.</div>
+          <div class="finding"><span class="f-icon">◈</span>Built a <b>balanced scorecard</b> to evaluate workforce health beyond simple output metrics.</div>
+        </div>
+      </div>
+      <div class="chart-panel">
+        <div class="chart-title"><div class="chart-name">Attrition Volatility Timeline</div><div class="chart-type">Line Chart</div></div>
+        <div class="chart-area"><canvas id="cHR2"></canvas></div>
+        <div class="findings">
+          <div class="finding"><span class="f-icon">◈</span>Spikes in <b>2011 and 2014</b> identified as historical retention anchors for predictive modeling.</div>
+          <div class="finding"><span class="f-icon">◈</span>36-month cycle model enables HR teams to <b>forecast turnover 3 years ahead</b> with confidence.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ PIZZA ════════════════ -->
+  <section id="p-pizza" class="page proj-page">
+    <div class="proj-hero">
+      <div>
+        <div class="proj-number">Project 04 · Revenue Operations</div>
+        <div class="proj-title">PIZZA <span>OPS</span><br>REVENUE INTEL</div>
+      </div>
+      <div class="proj-meta">Dataset: Order &amp; sales records<br>Stack: SQL · Excel VBA · Power BI<br>Focus: Peak demand · Inventory risk</div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-num">37.9%</div><div class="stat-sub">Wed Peak Occupancy</div><div class="stat-desc">Wednesday pinpointed as the highest mid-week utilization day — reshaped staffing strategy.</div></div>
+      <div class="stat-box"><div class="stat-num">+5%</div><div class="stat-sub">Projected Revenue Lift</div><div class="stat-desc">Projected revenue increase by targeting mid-week promotional offers based on demand data.</div></div>
+      <div class="stat-box"><div class="stat-num">490</div><div class="stat-sub">Brie Carre Orders</div><div class="stat-desc">Flagged Brie Carre pizza for immediate menu removal — 5× below average SKU performance.</div></div>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-panel">
+        <div class="chart-title"><div class="chart-name">Weekly Peak Utilization</div><div class="chart-type">Area Chart</div></div>
+        <div class="chart-area"><canvas id="cPizza1"></canvas></div>
+        <div class="findings">
+          <div class="finding"><span class="f-icon">◈</span><b>Wednesday at 37.9%</b> — highest mid-week peak, enabling targeted staffing and promotions.</div>
+          <div class="finding"><span class="f-icon">◈</span>Demand visualization enabled a <b>+5% revenue projection</b> through mid-week offer optimization.</div>
+        </div>
+      </div>
+      <div class="chart-panel">
+        <div class="chart-title"><div class="chart-name">Inventory Risk Assessment</div><div class="chart-type">Bar Chart</div></div>
+        <div class="chart-area"><canvas id="cPizza2"></canvas></div>
+        <div class="findings">
+          <div class="finding"><span class="f-icon">◈</span><b>Brie Carre</b> (490 orders) flagged for removal — frees inventory budget for top-performing items.</div>
+          <div class="finding"><span class="f-icon">◈</span>Cost-to-sales ratio analysis revealed <b>hidden margin leakage</b> across low-volume SKUs.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /app -->
+
 <script>
-function tab(id, el) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  el.classList.add('active');
-  setTimeout(initCharts, 50);
+/* CURSOR */
+const cur=document.getElementById('cur'),ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+window.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function animRing(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing);})();
+
+/* LOADER */
+setTimeout(()=>{document.getElementById('loader').classList.add('gone');document.getElementById('app').classList.add('visible');initCharts();},1800);
+
+/* TICKER */
+const skills=['Python','Pandas','NumPy','MySQL','Power BI','DAX','Tableau','Excel VBA','ETL Pipelines','Data Cleaning','Predictive Modeling','Statistical Analysis','PCEP™ Certified','Data Visualization','Stakeholder Presentation','Feature Engineering'];
+const track=document.getElementById('ticker');
+const all=[...skills,...skills,...skills,...skills];
+track.innerHTML=all.map(s=>`<span class="ticker-item">${s}</span>`).join('');
+
+/* NAV */
+const pageMap={home:'p-home',about:'p-about',uber:'p-uber',eats:'p-eats',hr:'p-hr',pizza:'p-pizza'};
+function go(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-pill').forEach(n=>n.classList.remove('active'));
+  const el=document.getElementById(pageMap[id]);
+  if(el)el.classList.add('active');
+  if(btn)btn.classList.add('active');
+  setTimeout(initCharts,60);
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 
-Chart.defaults.color = '#5a6070';
-Chart.defaults.font.family = "'Space Mono', monospace";
-Chart.defaults.font.size = 9;
+/* CHARTS */
+Chart.defaults.color='#475569';
+Chart.defaults.font.family="'JetBrains Mono',monospace";
+Chart.defaults.font.size=9;
+const G='#f5c842',T='#00d4c8',C='#ff5757',L='#a78bfa';
+const BS={x:{grid:{display:false},ticks:{color:'#475569'},border:{color:'rgba(255,255,255,.05)'}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#475569'},border:{color:'transparent'}}};
+let charts={};
+function kill(){Object.values(charts).forEach(c=>{try{c.destroy()}catch(e){}});charts={};}
+function mk(id,cfg){const el=document.getElementById(id);if(!el)return;try{charts[id]=new Chart(el,cfg);}catch(e){}}
+function opts(ex={}){return{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(8,10,15,.97)',borderColor:'rgba(255,255,255,.08)',borderWidth:1,titleColor:G,bodyColor:'#94a3b8',titleFont:{family:'JetBrains Mono',size:10},bodyFont:{family:'JetBrains Mono',size:9},padding:12}},scales:BS,...ex};}
 
-const ACCENT = '#00e5c3';
-const ACCENT2 = '#7c4dff';
-const ACCENT3 = '#ff4d7c';
-
-const baseOpts = {
-  responsive: true, maintainAspectRatio: false,
-  plugins: { legend: { display: false } },
-  scales: {
-    x: { grid: { display: false }, ticks: { color: '#5a6070' }, border: { color: 'rgba(255,255,255,0.06)' } },
-    y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#5a6070' }, border: { color: 'transparent' } }
-  }
-};
-
-let charts = {};
-
-function destroyAll() {
-  Object.values(charts).forEach(c => c.destroy());
-  charts = {};
+function initCharts(){
+  kill();
+  mk('cUber1',{type:'bar',data:{labels:['Completed','Cancelled','Failed'],datasets:[{data:[112,28,10],backgroundColor:[T,'#1e2a3a',C],borderRadius:6,borderSkipped:false}]},options:opts()});
+  mk('cUber2',{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],datasets:[{data:[7820,7880,7954,7890,7830,7757,7700,7660,7542,7580,7610,7621],borderColor:G,borderWidth:2.5,tension:.4,fill:true,backgroundColor:'rgba(245,200,66,.07)',pointBackgroundColor:G,pointRadius:3,pointHoverRadius:6}]},options:opts()});
+  mk('cEats1',{type:'doughnut',data:{labels:['Budget ($)','Mid ($$)','Premium ($$$)'],datasets:[{data:[23039,7362,159],backgroundColor:[T,L,C],borderWidth:0,hoverOffset:8}]},options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{display:true,position:'bottom',labels:{color:'#475569',font:{size:9,family:'JetBrains Mono'},boxWidth:10,padding:14}},tooltip:{backgroundColor:'rgba(8,10,15,.97)',borderColor:'rgba(255,255,255,.08)',borderWidth:1,titleColor:G,bodyColor:'#94a3b8',titleFont:{family:'JetBrains Mono',size:10},bodyFont:{family:'JetBrains Mono',size:9},padding:12}}}});
+  mk('cEats2',{type:'bar',data:{labels:['$ Budget','$$ Mid','$$$ Premium','$$$$ Luxury'],datasets:[{data:[4.55,4.52,4.61,4.58],backgroundColor:[T,T,G,T],borderRadius:6,borderSkipped:false}]},options:opts({scales:{...BS,y:{...BS.y,min:4.4,max:4.7}}})});
+  mk('cHR1',{type:'radar',data:{labels:['Engagement','Absence','Skills','Productivity','Culture'],datasets:[{data:[4.8,3.5,4.0,4.5,3.8],borderColor:G,backgroundColor:'rgba(245,200,66,.1)',pointBackgroundColor:G,borderWidth:2,pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(8,10,15,.97)',borderColor:'rgba(255,255,255,.08)',borderWidth:1,titleColor:G,bodyColor:'#94a3b8',padding:12}},scales:{r:{grid:{color:'rgba(255,255,255,.06)'},angleLines:{color:'rgba(255,255,255,.06)'},ticks:{display:false},pointLabels:{color:'#475569',font:{size:9,family:'JetBrains Mono'}}}}}});
+  mk('cHR2',{type:'line',data:{labels:["'11","'12","'13","'14","'15"],datasets:[{data:[14,6,7,15,4],borderColor:C,borderDash:[5,4],borderWidth:2,fill:true,backgroundColor:'rgba(255,87,87,.06)',pointBackgroundColor:C,pointRadius:5,pointHoverRadius:7}]},options:opts()});
+  mk('cPizza1',{type:'line',data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{data:[34,35,37.9,35,33,31,32],borderColor:G,fill:true,backgroundColor:'rgba(245,200,66,.07)',tension:.4,borderWidth:2.5,pointBackgroundColor:G,pointRadius:4,pointHoverRadius:7}]},options:opts()});
+  mk('cPizza2',{type:'bar',data:{labels:['Classic Del.','BBQ Chicken','Veggie','Brie Carre'],datasets:[{data:[2450,2300,1800,490],backgroundColor:[T,T,T,C],borderRadius:6,borderSkipped:false}]},options:opts()});
 }
-
-function initCharts() {
-  destroyAll();
-
-  const ids = ['cUber1','cUber2','cEats1','cEats2','cHR1','cHR2','cPizza1','cPizza2'];
-  const visible = ids.filter(id => {
-    const el = document.getElementById(id);
-    return el && el.offsetParent !== null;
-  });
-
-  visible.forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-
-    if (id === 'cUber1') {
-      charts[id] = new Chart(el, {
-        type: 'bar',
-        data: {
-          labels: ['Completed', 'Cancelled', 'Failed'],
-          datasets: [{ data: [112, 28, 10], backgroundColor: [ACCENT, '#334155', ACCENT3], borderRadius: 6, borderSkipped: false }]
-        },
-        options: { ...baseOpts, plugins: { legend: { display: false } } }
-      });
-    }
-    if (id === 'cUber2') {
-      charts[id] = new Chart(el, {
-        type: 'line',
-        data: {
-          labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
-          datasets: [{
-            data: [7820, 7880, 7954, 7890, 7830, 7757, 7700, 7660, 7542, 7580, 7610, 7621],
-            borderColor: ACCENT, borderWidth: 2, tension: 0.4,
-            fill: true, backgroundColor: 'rgba(0,229,195,0.06)',
-            pointBackgroundColor: ACCENT, pointRadius: 3
-          }]
-        },
-        options: baseOpts
-      });
-    }
-    if (id === 'cEats1') {
-      charts[id] = new Chart(el, {
-        type: 'doughnut',
-        data: {
-          labels: ['Budget ($)', 'Mid ($$)', 'Premium ($$$)'],
-          datasets: [{ data: [23039, 7362, 159], backgroundColor: [ACCENT, ACCENT2, ACCENT3], borderWidth: 0, hoverOffset: 6 }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: true, position: 'bottom', labels: { color: '#8892a0', font: { size: 9 }, boxWidth: 10 } } },
-          cutout: '68%'
-        }
-      });
-    }
-    if (id === 'cEats2') {
-      charts[id] = new Chart(el, {
-        type: 'bar',
-        data: {
-          labels: ['$','$$','$$$','$$$$'],
-          datasets: [{ data: [4.55, 4.52, 4.61, 4.58], backgroundColor: [ACCENT2, ACCENT2, ACCENT, ACCENT2], borderRadius: 6, borderSkipped: false }]
-        },
-        options: { ...baseOpts, scales: { ...baseOpts.scales, y: { ...baseOpts.scales.y, min: 4.4, max: 4.7 } } }
-      });
-    }
-    if (id === 'cHR1') {
-      charts[id] = new Chart(el, {
-        type: 'radar',
-        data: {
-          labels: ['Engagement','Absence','Skills','Productivity','Culture'],
-          datasets: [{
-            data: [4.8, 3.5, 4.0, 4.5, 3.8],
-            borderColor: ACCENT, backgroundColor: 'rgba(0,229,195,0.1)',
-            pointBackgroundColor: ACCENT, borderWidth: 2
-          }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { r: { grid: { color: 'rgba(255,255,255,0.06)' }, angleLines: { color: 'rgba(255,255,255,0.06)' }, ticks: { display: false }, pointLabels: { color: '#8892a0', font: { size: 9 } } } }
-        }
-      });
-    }
-    if (id === 'cHR2') {
-      charts[id] = new Chart(el, {
-        type: 'line',
-        data: {
-          labels: ["'11","'12","'13","'14","'15"],
-          datasets: [{
-            data: [14, 6, 7, 15, 4],
-            borderColor: ACCENT3, borderDash: [5, 4], borderWidth: 2,
-            fill: true, backgroundColor: 'rgba(255,77,124,0.05)',
-            pointBackgroundColor: ACCENT3, pointRadius: 4
-          }]
-        },
-        options: baseOpts
-      });
-    }
-    if (id === 'cPizza1') {
-      charts[id] = new Chart(el, {
-        type: 'line',
-        data: {
-          labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
-          datasets: [{
-            data: [34, 35, 37.9, 35, 33, 31, 32],
-            borderColor: ACCENT, fill: true, backgroundColor: 'rgba(0,229,195,0.07)',
-            tension: 0.4, borderWidth: 2, pointBackgroundColor: ACCENT, pointRadius: 4
-          }]
-        },
-        options: baseOpts
-      });
-    }
-    if (id === 'cPizza2') {
-      charts[id] = new Chart(el, {
-        type: 'bar',
-        data: {
-          labels: ['Classic','BBQ Chkn','Veggie','Brie Carre'],
-          datasets: [{ data: [2450, 2300, 1800, 490], backgroundColor: [ACCENT, ACCENT, ACCENT, ACCENT3], borderRadius: 6, borderSkipped: false }]
-        },
-        options: baseOpts
-      });
-    }
-  });
-}
-
-initCharts();
 </script>
 </body>
 </html>
